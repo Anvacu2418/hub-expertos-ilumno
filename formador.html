@@ -766,122 +766,109 @@
         // 1. FECHAS DE LAS 8 SESIONES DE FORMACIÓN
         let sessionDates = ['17-dic-26', '18-dic-26', '21-dic-26', '22-dic-26', '23-dic-26', '24-dic-26', '25-dic-26', '28-dic-26'];
 
-        // 2. PLANIFICACIÓN VISUAL POR DÍA (BLOQUE PLANNING)
+        // 2. PLANIFICACIÓN VISUAL POR DÍA (SINCRONIZADO 100% CON EL CORREO)
         const DEFAULT_PLANNING_MODULES = [
-            { day: 1, phase: 'Fase 1: Técnico', title: 'Inducción, Cultura, ESSENCE & Venta Consultiva (LAER)', hours: '6 hrs', status: 'En Curso' },
-            { day: 2, phase: 'Fase 2: Tecnólogo', title: 'Conociendo el Poli & Módulo Financiero (50/50, Bloques)', hours: '6 hrs', status: 'Programado' },
-            { day: 3, phase: 'Fase 2: Tecnólogo', title: 'Reintegro, Readmisión & Inscripción de Asignaturas', hours: '6 hrs', status: 'Programado' },
-            { day: 4, phase: 'Fase 2: Tecnólogo', title: 'Aplazamientos, Certificados & Opciones de Grado', hours: '6 hrs', status: 'Programado' },
-            { day: 5, phase: 'Fase 2: Tecnólogo', title: 'Saber Pro, Idiomas, Créditos, SENA & Campañas', hours: '6 hrs', status: 'Programado' },
-            { day: 6, phase: 'Fase 3: Profesional', title: 'Genesys Cloud, Escuchas, Matriz Calidad & HubSpot', hours: '6 hrs', status: 'Programado' },
-            { day: 7, phase: 'Fase 3: Profesional', title: 'Práctica 5 Tickets Sandbox, Analytics & 2 hrs Canguro', hours: '6 hrs', status: 'Programado' },
+            { day: 1, phase: 'Módulo 0 & Módulo 1', title: 'Inducción, Cultura, ESSENCE & Técnico Comercial (Fase 1)', hours: '6 hrs', status: 'En Curso' },
+            { day: 2, phase: 'Módulo 2: Tecnólogo', title: 'Financiero, Reintegro & Consulta en Analytics', hours: '6 hrs', status: 'Programado' },
+            { day: 3, phase: 'Módulo 2: Tecnólogo', title: 'Inscripción de Asignaturas, Campañas Adicionales & Analytics', hours: '6 hrs', status: 'Programado' },
+            { day: 4, phase: 'Módulo 2: Tecnólogo', title: 'Aplazamientos, Soporte, Idiomas, ORRI & Analytics', hours: '6 hrs', status: 'Programado' },
+            { day: 5, phase: 'Módulo 2: Tecnólogo', title: 'Grados, Opciones de Grado, Saber Pro & Analytics', hours: '6 hrs', status: 'Programado' },
+            { day: 6, phase: 'Módulo 3: Profesional', title: 'Objetivo Módulo 3, CRM HubSpot, Telefonía Genesys & Repaso Analytics', hours: '6 hrs', status: 'Programado' },
+            { day: 7, phase: 'Módulo 3: Profesional', title: 'Práctica Sandbox, Soporte Servicio, Matriz Tipificación & 2 hrs Canguro', hours: '6 hrs', status: 'Programado' },
             { day: 8, phase: 'Cierre & Evaluación', title: 'Evaluaciones Finales (Comercial, Producto, Herramientas) & Encuesta', hours: '6 hrs', status: 'Programado' }
         ];
         let planningModules = JSON.parse(JSON.stringify(DEFAULT_PLANNING_MODULES));
 
-        // 3. TEMARIOS DIARIOS ACTUALIZADOS Y ESTRUCTURADOS
+        // 3. TEMARIOS DIARIOS DETALLADOS (CON TODOS LOS TÍTULOS Y SUBTEMAS DEL CURSO)
         const DEFAULT_SYLLABUS_BY_DAY = {
             '1': {
                 heading: 'Jueves/17/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 0: Inducción & Cultura',
-                    '0.1 Bienvenida General',
-                    '0.2 Normas de Formación',
-                    '0.3 Modelo Formativo (Slides)',
-                    '0.4 ESSENCE Ilumno HEP (Slides)',
-                    '0.5 Evaluación Oficial ESSENCE',
-                    'Módulo 1: Técnico Comercial',
-                    'Habilidades Comerciales (Fase 1)',
-                    '1.1 Objetivo de las habilidades comerciales',
-                    '1.3 Tema 1: Venta Consultiva, Modelo LAER, manejo de objeciones.',
-                    '1.4 Tema 2: Script y manejo de la Gestión Outbound',
-                    'Actividad construcción de Speach Elevator',
-                    '1.5 Evaluación Comercial',
-                    'Simulador Comercial'
+                    '0.1 Bienvenida General: Introducción y los 3 módulos.',
+                    '0.2 Normas de Formación: 8 normas, puntualidad y disciplina.',
+                    '0.3 Modelo Formativo (Slides): Ciclos formativos & Evaluación 90%.',
+                    '0.4 ESSENCE Ilumno HEP (Slides): Cultura, SST, PAE & Desconexión.',
+                    '0.5 Evaluación Oficial ESSENCE (Forms MS & Código QR).',
+                    'Módulo 1: Técnico Comercial - Habilidades Comerciales (Fase 1)',
+                    '1.1 Objetivo Fase 1.',
+                    '1.2 Dashboard Fase 1.',
+                    '1.3 Tema 1: Comercial (incluye Simulador).',
+                    '1.4 Tema 2: Venta Consultiva, Modelo LAER, manejo de objeciones y gestión Outbound (incluye Simulador).',
+                    'Actividad práctica: Construcción de Speech Elevator.',
+                    '1.5 Evaluación Comercial.'
                 ]
             },
             '2': {
                 heading: 'Viernes/18/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
-                    'Módulo 2: Tecnólogo - Producto y Procesos (Parte 1)',
-                    'Saludo y confirmación de asistencia.',
-                    'Inicio Módulo 2 Tecnólogo: portafolio académico y estructura del Politécnico Grancolombiano.',
-                    'Módulo Financiero: medios de pago autorizados, acuerdo Pago por Bloques, financiación 50/50 y validación en Analytics.',
-                    'Práctica guiada de diagnóstico financiero en primer contacto.'
+                    'Módulo 2: Tecnólogo - Producto y Procesos (Financiero, Reintegro & Analytics)',
+                    'Saludo, confirmación de asistencia y repaso del día anterior.',
+                    'Conociendo el Poli: Portafolio académico, modalidades (Presencial y Virtual) y estructura institucional.',
+                    'Tema Financiero: Medios de pago autorizados, acuerdo de Pago por Bloques, financiación 50/50 (exclusiva Pregrado), generación de órdenes de pago, vencimientos y saldos a favor.',
+                    'Tema Reintegro y Readmisión: Condiciones académicas y financieras, tiempos de respuesta en línea, validación de bloqueos y ruta de gestión.',
+                    'Práctica en Analytics: Consulta de estado de cuenta, historial financiero, recibos generados y estado académico para reintegro.'
                 ]
             },
             '3': {
                 heading: 'Lunes/21/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
-                    'Módulo 2: Tecnólogo - Producto y Procesos (Parte 2)',
-                    'Saludo y confirmación de asistencia.',
-                    'Módulo de Reintegro: tiempos de respuesta en línea, condiciones académicas y financieras.',
-                    'Módulo de Inscripción de Asignaturas: metodología por créditos, media matrícula y validación en Smart Campus.',
-                    'Ejercicios prácticos de indagación profunda.'
+                    'Módulo 2: Tecnólogo - Producto y Procesos (Inscripción, Campañas & Analytics)',
+                    'Saludo, confirmación de asistencia y repaso del día anterior.',
+                    'Tema Inscripción de Asignaturas: Metodología por créditos, media matrícula, prerrequisitos, cruce de horarios y ruta paso a paso en Smart Campus.',
+                    'Tema Campañas Adicionales: Campañas para adelantar materias (Intersemestrales/Vacacionales y Módulo Adicional) y campañas de Nivelatorios y Supletorios (condiciones, topes y fechas).',
+                    'Práctica en Analytics: Validación de malla curricular, créditos inscritos, promedio y habilitación para campañas adicionales.'
                 ]
             },
             '4': {
                 heading: 'Martes/22/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
-                    'Módulo 2: Tecnólogo - Producto y Procesos (Parte 3)',
-                    'Saludo y confirmación de asistencia.',
-                    'Módulo de Aplazamientos y Retiros: vigencia de saldos congelados y devoluciones.',
-                    'Módulo de Grados y Opciones de Grado (Diplomado, Semestre Coterminal, vigencia Saber Pro).',
-                    'Certificados académicos y formatos especiales (Colpensiones, obligatoriedad de inglés).'
+                    'Módulo 2: Tecnólogo - Producto y Procesos (Aplazamientos, Soporte & Analytics)',
+                    'Saludo, confirmación de asistencia y repaso del día anterior.',
+                    'Tema Aplazamientos y Retiros: Solicitud de aplazamiento de semestre o retiro de asignaturas, fechas límite, vigencia de saldos congelados y devoluciones.',
+                    'Tema Soporte y Trámites Complementarios: Proceso de Idiomas (Guía de idiomas, Licencia ED, costos, solicitud de OP y activación), página de la ORRI (intercambios, doble titulación, misiones), reconocimiento de créditos (No Cursos: Emprendimiento, MOOCs 70/100, Cisco 60%, biblioteca 16 hrs), créditos optativos, convenios SENA (TA y TV), homologación y reserva de información a terceros.',
+                    'Práctica en Analytics: Verificación de historial de periodos cursados, nivel de inglés registrado y validación de identidad del estudiante.'
                 ]
             },
             '5': {
                 heading: 'Miércoles/23/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
-                    'Módulo 2: Tecnólogo - Producto y Procesos (Cierre Fase 2)',
+                    'Módulo 2: Tecnólogo - Producto y Procesos (Grados & Analytics)',
                     'Saludo, confirmación de asistencia y repaso del día anterior.',
-                    'Revisamos en el SmartCampus cómo se diligencia la pre-inscripción Saber Pro (avance mínimo del 73%).',
-                    'Revisamos el proceso de idiomas, ruta desde el Soporte Servicio, Guía de idiomas y validación en Analytics con ejemplos reales.',
-                    'Revisamos todo el proceso de la Licencia ED, costos, cómo solicitar la OP, tiempo de activación, cómo funciona e instructivo.',
-                    'Revisamos la página de la ORRI, horario de atención y servicios (cursos en el exterior, doble titulación, intercambios).',
-                    'Revisamos el reconocimiento de créditos en la sección de No Cursos (Emprendimiento, MOOCs 70/100, Informática Cisco 60% y talleres de biblioteca 16 hrs).',
-                    'Revisamos créditos optativos (Bienestar, investigación y workshops de permanencia).',
-                    'Atención a terceros: reserva de información sensible (HubSpot y Analytics) vs información pública web.',
-                    'Convenios SENA (diferencia entre TA y TV) y Homologación interna y externa.',
-                    'Campañas para adelantar materias (Intersemestrales-vacacionales y Módulo Adicional) y campaña de Nivelatorios y Supletorios.'
+                    'Tema Grados y Opciones de Grado: Requisitos de grado (paz y salvo académico, financiero y documental), alternativas de opción de grado (Diplomado, Semestre Coterminal, Práctica, Investigación) y fechas de ceremonia.',
+                    'Pruebas Saber Pro / TyT: Porcentaje de avance mínimo requerido (73%), ruta de pre-inscripción en Smart Campus y vigencia de resultados.',
+                    'Certificados Académicos: Tipos de certificados (notas, estudio, buena conducta, Colpensiones), tiempos de expedición y autogestión.',
+                    'Práctica en Analytics: Validación de porcentaje de avance curricular, cumplimiento de requisitos de grado y cierre de Fase 2 (Evaluación de Producto).'
                 ]
             },
             '6': {
                 heading: 'Jueves/24/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
-                    'Módulo 3: Profesional - Herramientas & Calidad',
+                    'Módulo 3: Profesional - CRM, Telefonía & Repaso Analytics',
                     'Saludo y confirmación de asistencia.',
-                    'Revisamos la interfaz de Genesys, estados, cómo ponerse en la cola, sección de Área de trabajo y cómo responder a monitoreos de calidad.',
-                    'Realizamos dos escuchas de llamada con apoyo de grabación de pantalla: ingreso de llamada, transferencia a encuesta, código de conclusión y tiempo tras llamada (75 seg).',
-                    'Revisamos y nos apoyamos en el Soporte Servicio para revisar la matriz de tipificación.',
-                    'Ingreso a HubSpot, acceso con los usuarios de prueba a Sandbox Poli.',
-                    'Actividad de 30 min para ejercicio de reconocimiento y estudio de la matriz de tipificación.',
-                    'Charla de Matriz de calidad y políticas de reincidentes a cargo de Calidad @Anyely Ruiz (2 hrs).',
-                    'Revisamos la interfaz de HubSpot, cómo ingresar a un contacto, validar el registro académico y crear un ticket.',
-                    'Ejercicio práctico en la creación de un ticket en HubSpot.',
-                    'Recomendaciones y Tips para el Role Play final.'
+                    'Objetivo del Módulo 3: Integración de herramientas operativas, trazabilidad y calidad en la atención.',
+                    'Telefonía (Genesys Cloud): Interfaz, estados del agente, ingreso a cola, sección Área de trabajo, escuchas de llamada, transferencia a encuesta, código de conclusión y tiempo tras llamada (75 seg).',
+                    'CRM (HubSpot): Acceso con usuarios de prueba a Sandbox Poli, consulta de contactos, registro académico, creación correcta de tickets y estudio de la matriz de tipificación con Soporte Servicio.',
+                    'Repaso Integral de Analytics: Lectura rápida en llamada para diagnóstico financiero y académico sin tiempos muertos.',
+                    'Charla de Matriz de Calidad y políticas de reincidentes a cargo de Calidad (2 hrs).'
                 ]
             },
             '7': {
                 heading: 'Viernes/25/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
-                    'Módulo 3: Profesional - Práctica Aplicada & Canguro',
+                    'Módulo 3: Profesional - Ejercicios Prácticos Sandbox & Canguro',
                     'Saludo y confirmación de asistencia.',
-                    'Ejercicios prácticos de creación de ticket de reintegro en Sandbox Poli.',
-                    'Revisamos y nos apoyamos en el Soporte Servicio para revisar la matriz de tipificación y las rutas de consulta.',
-                    'Ingreso a HubSpot, acceso con los usuarios de prueba a Sandbox Poli.',
-                    'Actividad de 30 min para realizar 5 tickets: 2 de derivación y 3 en primer contacto.',
-                    'Revisamos la tarea y hacemos el feedback correspondiente.',
-                    'Revisamos cómo se cierra un ticket en HubSpot y cómo se adjuntan los soportes en los tickets.',
-                    'Ejercicio práctico revisando la interfaz de Analytics y aprendiendo a interpretar la información del estudiante.',
-                    '2 horas de canguro.'
+                    'Ejercicios prácticos en Sandbox Poli: Creación de tickets de reintegro y casos reales de servicio.',
+                    'Soporte Servicio y Repaso de la Matriz de Tipificación: Búsqueda ágil en la base de 5 columnas, rutas de consulta y escalamiento.',
+                    'Actividades y Laboratorios Prácticos (30 min): Desarrollo de 5 tickets en Sandbox (2 de derivación y 3 de resolución en primer contacto), cierre de tickets en HubSpot, cargue de soportes y feedback grupal.',
+                    '2 horas de Canguro (acompañamiento guiado en gestión real).'
                 ]
             },
             '8': {
@@ -1499,30 +1486,16 @@
 
         function syncPlanningTitlesFromSyllabus(silent = false) {
             planningModules.forEach((m, idx) => {
-                const dayKey = String(idx + 1);
-                const syl = SYLLABUS_BY_DAY[dayKey];
-                if (syl && Array.isArray(syl.bullets)) {
-                    const modLine = syl.bullets.find(b => /^m[óo]dulo\s+\d+/i.test(b.trim()));
-                    if (modLine) {
-                        const parts = modLine.split(':');
-                        if (parts.length > 1) {
-                            m.phase = parts[0].trim();
-                            m.title = parts.slice(1).join(':').trim();
-                        }
-                    }
-                    const topics = syl.bullets
-                        .filter(b => !b.startsWith('[') && !/^m[óo]dulo\s+\d+/i.test(b.trim()) && !/saludo/i.test(b.trim()))
-                        .slice(0, 3)
-                        .map(t => t.replace(/^(\d+\.\d+\s*|revisamos\s+(el\s+proceso\s+de\s+|la\s+|en\s+el\s+)?)/i, '').split(':')[0].trim());
-                    if (topics.length > 0) {
-                        m.title = topics.join(' • ');
-                    }
+                const def = DEFAULT_PLANNING_MODULES[idx];
+                if (def) {
+                    m.phase = def.phase;
+                    m.title = def.title;
                 }
             });
             window.persistData();
             renderPlanningCards();
             renderMailPreview();
-            if (!silent) showToast('Títulos del Planning sincronizados con el Temario', 'success');
+            if (!silent) showToast('Planning sincronizado con la malla oficial', 'success');
         }
 
         function resetDefaultPlanning() {
