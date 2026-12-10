@@ -12,6 +12,8 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- SheetJS para leer archivos Excel (.xlsx, .xls, .csv) de Forms ESSENCE -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -140,12 +142,17 @@
 
         <!-- BANNER DE CONFIGURACIÓN GENERAL DEL GRUPO -->
         <div class="bg-gradient-to-r from-[#0089A8] via-[#007A99] to-[#004D6B] rounded-3xl p-5 md:p-6 text-white shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-            <div class="space-y-1">
-                <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-black uppercase tracking-wider">
-                    <i class="fas fa-sliders-h"></i> Parámetros Oficiales de la Cohorte
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-black uppercase tracking-wider">
+                        <i class="fas fa-sliders-h"></i> Parámetros Oficiales de la Cohorte
+                    </span>
+                    <button onclick="openNewCohortModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ilumnoYellow hover:bg-amber-400 text-[#00264D] text-[10px] font-black uppercase tracking-wider shadow-sm transition cursor-pointer">
+                        <i class="fas fa-rotate-right"></i> Nuevo Grupo / Reiniciar
+                    </button>
                 </div>
                 <h2 class="text-xl md:text-2xl font-black">Control de Formación Inicial & Reporte Diario</h2>
-                <p class="text-xs text-cyan-50">Edita aquí los datos generales del grupo; se actualizarán en todas las tablas y en la plantilla de Outlook.</p>
+                <p class="text-xs text-cyan-50">Edita aquí los datos generales del grupo o inicia una nueva cohorte limpia en un clic.</p>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 w-full lg:w-auto bg-slate-900/35 p-3.5 rounded-2xl border border-white/20 backdrop-blur-md text-xs">
@@ -155,11 +162,11 @@
                 </div>
                 <div>
                     <label class="text-[10px] text-ilumnoYellow font-black uppercase block">Fecha Inicio</label>
-                    <input id="cfg-inicio" type="text" value="17-nov-26" onchange="saveConfigAndRefresh(true)" class="w-full bg-white/10 text-white font-bold px-2.5 py-1.5 rounded-lg border border-white/20 outline-none mt-1" title="Ej: 17-nov-26">
+                    <input id="cfg-inicio" type="text" value="17-dic-26" onchange="saveConfigAndRefresh(true)" class="w-full bg-white/10 text-white font-bold px-2.5 py-1.5 rounded-lg border border-white/20 outline-none mt-1" title="Ej: 17-dic-26">
                 </div>
                 <div>
                     <label class="text-[10px] text-ilumnoYellow font-black uppercase block">Fecha Fin</label>
-                    <input id="cfg-fin" type="text" value="26-nov-26" oninput="saveConfigAndRefresh(false)" class="w-full bg-white/10 text-white font-bold px-2.5 py-1.5 rounded-lg border border-white/20 outline-none mt-1">
+                    <input id="cfg-fin" type="text" value="28-dic-26" oninput="saveConfigAndRefresh(false)" class="w-full bg-white/10 text-white font-bold px-2.5 py-1.5 rounded-lg border border-white/20 outline-none mt-1">
                 </div>
                 <div>
                     <label class="text-[10px] text-ilumnoYellow font-black uppercase block">Formador(a)</label>
@@ -199,7 +206,7 @@
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
                     <div>
                         <span class="text-[10px] font-black text-slate-400 uppercase block">En Formación Hoy</span>
-                        <span id="kpi-en-formacion" class="text-2xl font-black text-ilumnoDark">3</span>
+                        <span id="kpi-en-formacion" class="text-2xl font-black text-ilumnoDark">0</span>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-cyan-50 text-ilumnoTeal flex items-center justify-center"><i class="fas fa-users"></i></div>
                 </div>
@@ -207,7 +214,7 @@
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
                     <div>
                         <span class="text-[10px] font-black text-emerald-600 uppercase block">Asisten Hoy (A)</span>
-                        <span id="kpi-asisten-hoy" class="text-2xl font-black text-emerald-600">3</span>
+                        <span id="kpi-asisten-hoy" class="text-2xl font-black text-emerald-600">0</span>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-user-check"></i></div>
                 </div>
@@ -215,7 +222,7 @@
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
                     <div>
                         <span class="text-[10px] font-black text-rose-600 uppercase block">Bajas Acumuladas</span>
-                        <span id="kpi-bajas-total" class="text-2xl font-black text-rose-600">2</span>
+                        <span id="kpi-bajas-total" class="text-2xl font-black text-rose-600">0</span>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fas fa-user-slash"></i></div>
                 </div>
@@ -229,7 +236,7 @@
                 </div>
             </div>
 
-            <!-- TABLA 1: SEGUIMIENTO A LA INCORPORACIÓN Y ADHERENCIA (VISUAL ORIGINAL) -->
+            <!-- TABLA 1: SEGUIMIENTO A LA INCORPORACIÓN Y ADHERENCIA -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 md:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -253,7 +260,7 @@
                 </div>
             </div>
 
-            <!-- TABLA 2: SÁBANA DETALLADA DE ASISTENCIA Y DESERCIÓN (CON JEFE COMERCIAL) -->
+            <!-- TABLA 2: SÁBANA DETALLADA DE ASISTENCIA Y DESERCIÓN -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 md:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -325,10 +332,10 @@
                             <input id="cfg-cupos-titulares" type="number" min="1" max="30" value="1" onchange="saveConfigAndRefresh(false)" class="w-14 px-2 py-1 text-xs font-black text-center rounded-lg border border-slate-300 bg-white">
                         </div>
                         <button onclick="openEssenceImportModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-xs">
-                            <i class="fas fa-file-import"></i> Importar Notas Forms ESSENCE
+                            <i class="fas fa-file-excel"></i> Subir Archivo / Notas ESSENCE
                         </button>
                         <button onclick="pullGradesFromFirebase()" class="px-3.5 py-2 bg-ilumnoTeal hover:bg-[#0089A8] text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-xs">
-                            <i class="fas fa-cloud-download-alt"></i> Sincronizar Notas Evaluaciones 360
+                            <i class="fas fa-cloud-download-alt"></i> Cruzar Todo desde Base 360
                         </button>
                     </div>
                 </div>
@@ -383,7 +390,7 @@
                         <h3 class="text-base font-black text-ilumnoDark flex items-center gap-2">
                             <i class="fas fa-database text-emerald-600"></i> Rescate y Registro en Vivo de Evaluaciones 360 (Firebase)
                         </h3>
-                        <p class="text-xs text-slate-500">Muestra <strong>todas</strong> las evaluaciones guardadas en la base de datos (aunque la cédula tenga puntos o el aspirante no esté todavía en tu sábana).</p>
+                        <p class="text-xs text-slate-500">Cruza automáticamente Comercial, Producto (Fase 2), Herramientas/Aplicativos (Fase 3) y Evaluación Final hacia tu matriz oficial.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="pullGradesFromFirebase()" class="px-3.5 py-2 bg-ilumnoTeal hover:bg-[#0089A8] text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5">
@@ -403,13 +410,14 @@
                                 <th class="p-2.5 border border-slate-300">Cédula</th>
                                 <th class="p-2.5 border border-slate-300">Nombre Reportado</th>
                                 <th class="p-2.5 border border-slate-300">Evaluación</th>
+                                <th class="p-2.5 border border-slate-300">Destino en Matriz</th>
                                 <th class="p-2.5 border border-slate-300">Aciertos</th>
                                 <th class="p-2.5 border border-slate-300">Nota %</th>
                                 <th class="p-2.5 border border-slate-300">Estado en Sábana</th>
                             </tr>
                         </thead>
                         <tbody id="body-firebase-evals-rescue" class="divide-y divide-slate-200">
-                            <tr><td colspan="7" class="p-4 text-slate-400">Cargando registros desde Firebase...</td></tr>
+                            <tr><td colspan="8" class="p-4 text-slate-400">Cargando registros desde Firebase...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -417,16 +425,24 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- PESTAÑA 3: PLANNING VISUAL (REEMPLAZA LA IMAGEN DEL CORREO)         -->
+        <!-- PESTAÑA 3: PLANNING VISUAL (SINCRONIZADO AUTOMÁTICO CON EL TEMARIO) -->
         <!-- =================================================================== -->
         <section id="pane-planning" class="hidden space-y-6 fade-in">
             <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="text-lg font-black text-ilumnoDark flex items-center gap-2">
-                            <i class="fas fa-project-diagram text-indigo-600"></i> Cronograma Visual de Planning (Incrustado Automático en el Correo)
+                            <i class="fas fa-project-diagram text-indigo-600"></i> Cronograma Visual de Planning (Sincronizado con el Temario)
                         </h3>
-                        <p class="text-xs text-slate-500">En lugar de tomar captura de pantalla al bloque de Planning en Excel, haz clic sobre el estado de cada día para cambiarlo entre <strong>Completado (100%)</strong>, <strong>En Curso</strong> o <strong>Programado</strong>. Se dibuja como tabla HTML nativa al final de tu correo.</p>
+                        <p class="text-xs text-slate-500">Se actualiza automáticamente según el <strong>Día Activo</strong> y la <strong>Fecha de Inicio</strong>. También puedes sincronizar los títulos directamente desde el temario oficial del correo o ajustar el estado en un clic.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="syncPlanningTitlesFromSyllabus(false)" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                            <i class="fas fa-magic"></i> Sincronizar Temas desde Temario
+                        </button>
+                        <button onclick="resetDefaultPlanning()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                            <i class="fas fa-undo"></i> Restaurar Malla Base
+                        </button>
                     </div>
                 </div>
 
@@ -500,7 +516,7 @@
                             <label class="text-xs font-bold text-slate-700">Encabezado de Fecha del Temario</label>
                             <button onclick="updateHeadingFromSessionDate()" class="text-[10px] font-bold text-ilumnoTeal hover:underline">Tomar fecha del día</button>
                         </div>
-                        <input id="mail-date-heading" type="text" value="Martes/17/11/2026" oninput="renderMailPreview()" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+                        <input id="mail-date-heading" type="text" value="Jueves/17/12/2026" oninput="renderMailPreview()" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
                     </div>
 
                     <div>
@@ -539,7 +555,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div>
                             <span class="text-[10px] font-black uppercase text-ilumnoPink tracking-wider block">Previsualización Exacta para Outlook</span>
-                            <h4 id="preview-subject-line" class="text-sm font-black text-slate-800">Asunto: Asistencia y deserción grupo nuevo Noviembre Poli Rematricula y Servicio día 1/8</h4>
+                            <h4 id="preview-subject-line" class="text-sm font-black text-slate-800">Asunto: Asistencia y deserción grupo nuevo Diciembre Poli Rematricula y Servicio día 1/8</h4>
                         </div>
                         <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200 self-start sm:self-auto">Listo para Pegar (Ctrl+V)</span>
                     </div>
@@ -551,6 +567,60 @@
         </section>
 
     </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL: REINICIAR / CARGAR NUEVO GRUPO      -->
+    <!-- ========================================== -->
+    <div id="modal-new-cohort" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-black text-base text-ilumnoDark flex items-center gap-2">
+                        <i class="fas fa-rotate-right text-ilumnoPink"></i> Iniciar Nuevo Grupo (Reinicio Rápido)
+                    </h3>
+                    <p class="text-[11px] text-slate-500">Prepara toda la consola para una cohorte nueva sin borrar nada a mano.</p>
+                </div>
+                <button onclick="document.getElementById('modal-new-cohort').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+
+            <form onsubmit="executeNewCohortReset(event)" class="space-y-3.5 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Fecha Inicio Cohorte</label>
+                        <input required id="reset-start-date" type="text" value="17-dic-26" placeholder="Ej: 17-dic-26" class="w-full p-2.5 rounded-xl border border-slate-300 font-bold">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-700 block mb-1">Cupos Contratación</label>
+                        <input required id="reset-cupos" type="number" min="1" max="50" value="3" class="w-full p-2.5 rounded-xl border border-slate-300 font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">¿Qué hacer con la lista de aspirantes?</label>
+                    <select id="reset-candidates-mode" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold bg-slate-50">
+                        <option value="empty" selected>Vaciar lista actual (dejar en 0 para pegar Excel nuevo)</option>
+                        <option value="reset_marks">Mantener nombres actuales pero reiniciar asistencia y notas a 0</option>
+                    </select>
+                </div>
+
+                <div class="space-y-2 pt-1 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input id="reset-planning-chk" type="checkbox" checked class="rounded text-ilumnoTeal">
+                        <span class="font-semibold text-slate-700">Reiniciar Planning a Día 1 y recalcular las 8 fechas hábiles</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input id="reset-syllabus-chk" type="checkbox" checked class="rounded text-ilumnoTeal">
+                        <span class="font-semibold text-slate-700">Restaurar temarios oficiales base (Días 1 a 8)</span>
+                    </label>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="document.getElementById('modal-new-cohort').classList.add('hidden')" class="px-4 py-2.5 bg-slate-100 rounded-xl font-bold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 bg-ilumnoPink hover:bg-pink-700 text-white rounded-xl font-black shadow-md">Aplicar y Cargar Grupo Nuevo</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- ========================================== -->
     <!-- MODAL: AGREGAR NUEVO ASPIRANTE             -->
@@ -604,36 +674,56 @@
         </div>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- MODAL: IMPORTAR NOTAS DE MICROSOFT FORMS (ESSENCE ILUMNO)  -->
-    <!-- ========================================================== -->
+    <!-- ========================================================================= -->
+    <!-- MODAL: IMPORTAR NOTAS DE MICROSOFT FORMS (ESSENCE ILUMNO / EVALUACIONES)  -->
+    <!-- ========================================================================= -->
     <div id="modal-essence-import" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-100 pb-3">
                 <div>
-                    <h3 class="font-black text-base text-ilumnoDark">Conectar Notas Evaluación ESSENCE Ilumno</h3>
-                    <p class="text-[11px] text-slate-500">Alimenta automáticamente la columna <strong>Eval. Ilumno (40% del 1er Corte)</strong></p>
+                    <h3 class="font-black text-base text-ilumnoDark">Importar Notas desde Excel / Forms (ESSENCE u Otros)</h3>
+                    <p class="text-[11px] text-slate-500">Sube el archivo descargado de Microsoft Forms (.xlsx / .csv) o pega las celdas.</p>
                 </div>
                 <button onclick="document.getElementById('modal-essence-import').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
             </div>
 
-            <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-100 text-[11px] text-slate-700 space-y-1">
-                <strong class="text-indigo-950 block">¿Cómo traer las notas del Formulario de Microsoft Forms en 5 segundos?</strong>
-                <p>1. En el Excel de respuestas de Microsoft Forms, selecciona y copia las columnas <code>Cédula | Puntos (o Calificación)</code>.</p>
-                <p>2. Pégalas abajo y el sistema cruzará las cédulas automáticamente.</p>
+            <!-- Selector de columna destino en la matriz -->
+            <div>
+                <label class="text-xs font-bold text-slate-700 block mb-1">¿A qué nota de la Matriz Oficial deseas cargar estos resultados?</label>
+                <select id="import-target-grade-field" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-black bg-indigo-50 text-indigo-950 outline-none">
+                    <option value="evalIlumno" selected>1er Corte: Eval. Ilumno ESSENCE (40%)</option>
+                    <option value="evalComercial">1er Corte: Eval. Comercial (60%)</option>
+                    <option value="evalAplicativos">2do Corte: Eval. Aplicativos / Herramientas (40%)</option>
+                    <option value="habAutogestion">2do Corte: Hab. Autogestión / Producto (60%)</option>
+                    <option value="evalFinal">3er Corte: Eval. Final (40%)</option>
+                    <option value="roleplayFinal">3er Corte: RolePlay Final (60%)</option>
+                </select>
             </div>
 
-            <textarea id="essence-paste-area" rows="5" placeholder="Ejemplo:&#10;1030664570	100&#10;1000363954	95" class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:border-indigo-600"></textarea>
+            <!-- Opción 1: Subir Archivo Excel o CSV directamente -->
+            <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200 space-y-2">
+                <label class="text-xs font-black text-emerald-900 flex items-center gap-1.5">
+                    <i class="fas fa-file-excel text-emerald-600"></i> Opción 1: Subir archivo Excel (.xlsx, .xls) o CSV de Microsoft Forms
+                </label>
+                <p class="text-[11px] text-slate-600">El sistema detecta automáticamente las columnas de <strong>Cédula/Documento</strong> y <strong>Total de puntos / Calificación / Porcentaje</strong> (si viene sobre 10 o sobre 20 puntos, lo escala automáticamente a 100%).</p>
+                <input id="essence-file-input" type="file" accept=".xlsx,.xls,.csv" onchange="handleEssenceFileUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+            </div>
 
-            <div class="border-t border-slate-100 pt-3">
-                <label class="text-[11px] font-bold text-slate-600 block mb-1">Opcional: Enlace CSV publicado (Google Sheets / OneDrive) para sincronización directa:</label>
+            <!-- Opción 2: Pegar Cédula y Nota desde Excel -->
+            <div>
+                <label class="text-[11px] font-bold text-slate-700 block mb-1">Opción 2: Pegar columnas copiadas desde Excel (<code>Cédula | Nota</code>):</label>
+                <textarea id="essence-paste-area" rows="4" placeholder="Ejemplo:&#10;1030664570	100&#10;1000363954	95" class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:border-indigo-600"></textarea>
+            </div>
+
+            <div class="border-t border-slate-100 pt-2">
+                <label class="text-[11px] font-bold text-slate-600 block mb-1">Opción 3: Enlace CSV publicado (Google Sheets / OneDrive):</label>
                 <div class="flex gap-2">
                     <input id="essence-csv-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs">
                     <button type="button" onclick="fetchEssenceFromCsvUrl()" class="px-3 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold">Leer URL</button>
                 </div>
             </div>
 
-            <div class="flex justify-end gap-2 pt-2">
+            <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="document.getElementById('modal-essence-import').classList.add('hidden')" class="px-4 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Cancelar</button>
                 <button type="button" onclick="processEssenceGradesPaste()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black">Cruzar Cédulas y Actualizar Notas</button>
             </div>
@@ -668,29 +758,31 @@
 
     <!-- TOAST CONTAINER -->
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
+
     <!-- ========================================== -->
     <!-- JAVASCRIPT: MOTOR DEL FORMADOR             -->
     <!-- ========================================== -->
     <script>
         // 1. FECHAS DE LAS 8 SESIONES DE FORMACIÓN
-        let sessionDates = ['17-nov-26', '18-nov-26', '19-nov-26', '20-nov-26', '23-nov-26', '24-nov-26', '25-nov-26', '26-nov-26'];
+        let sessionDates = ['17-dic-26', '18-dic-26', '21-dic-26', '22-dic-26', '23-dic-26', '24-dic-26', '25-dic-26', '28-dic-26'];
 
         // 2. PLANIFICACIÓN VISUAL POR DÍA (BLOQUE PLANNING)
-        let planningModules = [
-            { day: 1, phase: 'Fase 1: Técnico', title: 'Bienvenida, ESSENCE & Venta Consultiva (LAER)', hours: '6 hrs', status: 'Completado' },
+        const DEFAULT_PLANNING_MODULES = [
+            { day: 1, phase: 'Fase 1: Técnico', title: 'Inducción, Cultura, ESSENCE & Venta Consultiva (LAER)', hours: '6 hrs', status: 'En Curso' },
             { day: 2, phase: 'Fase 2: Tecnólogo', title: 'Conociendo el Poli & Módulo Financiero (50/50, Bloques)', hours: '6 hrs', status: 'Programado' },
             { day: 3, phase: 'Fase 2: Tecnólogo', title: 'Reintegro, Readmisión & Inscripción de Asignaturas', hours: '6 hrs', status: 'Programado' },
             { day: 4, phase: 'Fase 2: Tecnólogo', title: 'Aplazamientos, Certificados & Opciones de Grado', hours: '6 hrs', status: 'Programado' },
-            { day: 5, phase: 'Fase 2: Tecnólogo', title: 'Idiomas, Reconocimiento de Créditos, SENA & Campañas', hours: '6 hrs', status: 'Programado' },
+            { day: 5, phase: 'Fase 2: Tecnólogo', title: 'Saber Pro, Idiomas, Créditos, SENA & Campañas', hours: '6 hrs', status: 'Programado' },
             { day: 6, phase: 'Fase 3: Profesional', title: 'Genesys Cloud, Escuchas, Matriz Calidad & HubSpot', hours: '6 hrs', status: 'Programado' },
             { day: 7, phase: 'Fase 3: Profesional', title: 'Práctica 5 Tickets Sandbox, Analytics & 2 hrs Canguro', hours: '6 hrs', status: 'Programado' },
             { day: 8, phase: 'Cierre & Evaluación', title: 'Evaluaciones Finales (Comercial, Producto, Herramientas) & Encuesta', hours: '6 hrs', status: 'Programado' }
         ];
+        let planningModules = JSON.parse(JSON.stringify(DEFAULT_PLANNING_MODULES));
 
         // 3. TEMARIOS DIARIOS ACTUALIZADOS Y ESTRUCTURADOS
-        let SYLLABUS_BY_DAY = {
+        const DEFAULT_SYLLABUS_BY_DAY = {
             '1': {
-                heading: 'Martes/17/11/2026',
+                heading: 'Jueves/17/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 0: Inducción & Cultura',
@@ -710,7 +802,7 @@
                 ]
             },
             '2': {
-                heading: 'Miércoles/18/11/2026',
+                heading: 'Viernes/18/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 2: Tecnólogo - Producto y Procesos (Parte 1)',
@@ -721,7 +813,7 @@
                 ]
             },
             '3': {
-                heading: 'Jueves/19/11/2026',
+                heading: 'Lunes/21/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 2: Tecnólogo - Producto y Procesos (Parte 2)',
@@ -732,7 +824,7 @@
                 ]
             },
             '4': {
-                heading: 'Viernes/20/11/2026',
+                heading: 'Martes/22/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 2: Tecnólogo - Producto y Procesos (Parte 3)',
@@ -743,7 +835,7 @@
                 ]
             },
             '5': {
-                heading: 'Lunes/23/11/2026',
+                heading: 'Miércoles/23/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 2: Tecnólogo - Producto y Procesos (Cierre Fase 2)',
@@ -760,7 +852,7 @@
                 ]
             },
             '6': {
-                heading: 'Martes/24/11/2026',
+                heading: 'Jueves/24/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 3: Profesional - Herramientas & Calidad',
@@ -777,7 +869,7 @@
                 ]
             },
             '7': {
-                heading: 'Miércoles/25/11/2026',
+                heading: 'Viernes/25/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 3: Profesional - Práctica Aplicada & Canguro',
@@ -793,7 +885,7 @@
                 ]
             },
             '8': {
-                heading: 'Jueves/26/11/2026',
+                heading: 'Lunes/28/12/2026',
                 bullets: [
                     '[LINK] Curso para Expertos',
                     'Módulo 4: Cierre, Certificación y Contratación',
@@ -805,95 +897,10 @@
                 ]
             }
         };
+        let SYLLABUS_BY_DAY = JSON.parse(JSON.stringify(DEFAULT_SYLLABUS_BY_DAY));
 
-        // 4. BASE DE DATOS DE ASPIRANTES (CON SUB-NOTAS INDIVIDUALES Y JEFE COMERCIAL: SANDRA GOMEZ)
-        let candidates = [
-            {
-                req: '532',
-                cedula: '1001300950',
-                university: 'Politécnico Grancolombiano',
-                split: 'Rematricula y Servicio',
-                apellidos: 'Rojas martinez',
-                nombres: 'Cinthia Valeria',
-                novedad: 'Se retira de la formación',
-                supervisor: 'Sandra Gomez',
-                evalIlumno: 0, evalComercial: 0,
-                evalAplicativos: 0, habAutogestion: 0,
-                evalFinal: 0, roleplayFinal: 0,
-                puntualidad: 0, asistenciaNota: 0, participacion: 0,
-                corte1: 0, corte2: 0, corte3: 0, extra: 0,
-                trainerFeedback: '',
-                days: { 1: 'A', 2: 'F', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '' }
-            },
-            {
-                req: '532',
-                cedula: '1030664570',
-                university: 'Politécnico Grancolombiano',
-                split: 'Rematricula y Servicio',
-                apellidos: 'Cortes',
-                nombres: 'Diris Gisella',
-                novedad: '',
-                supervisor: 'Sandra Gomez',
-                evalIlumno: 100, evalComercial: 100,
-                evalAplicativos: 100, habAutogestion: 100,
-                evalFinal: 86, roleplayFinal: 88,
-                puntualidad: 100, asistenciaNota: 100, participacion: 100,
-                corte1: 100.00, corte2: 100.00, corte3: 87.20, extra: 100.00,
-                trainerFeedback: '',
-                days: { 1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'A', 6: 'A', 7: 'A', 8: 'A' }
-            },
-            {
-                req: '532',
-                cedula: '1000363954',
-                university: 'Politécnico Grancolombiano',
-                split: 'Rematricula y Servicio',
-                apellidos: 'Sogamoso Cardozo',
-                nombres: 'Angie Dayan',
-                novedad: 'Urgencias con su niño',
-                supervisor: 'Sandra Gomez',
-                evalIlumno: 97, evalComercial: 95,
-                evalAplicativos: 98, habAutogestion: 100,
-                evalFinal: 88, roleplayFinal: 88,
-                puntualidad: 100, asistenciaNota: 100, participacion: 100,
-                corte1: 95.80, corte2: 99.20, corte3: 88.00, extra: 100.00,
-                trainerFeedback: '',
-                days: { 1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'A', 6: 'F', 7: 'A', 8: 'A' }
-            },
-            {
-                req: '532',
-                cedula: '1012326299',
-                university: 'Politécnico Grancolombiano',
-                split: 'Rematricula y Servicio',
-                apellidos: 'Cardenas Rojas',
-                nombres: 'Jary',
-                novedad: 'Se retira de la formación',
-                supervisor: 'Sandra Gomez',
-                evalIlumno: 0, evalComercial: 0,
-                evalAplicativos: 0, habAutogestion: 0,
-                evalFinal: 0, roleplayFinal: 0,
-                puntualidad: 0, asistenciaNota: 0, participacion: 0,
-                corte1: 0, corte2: 0, corte3: 0, extra: 0,
-                trainerFeedback: '',
-                days: { 1: 'A', 2: 'F', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '' }
-            },
-            {
-                req: '532',
-                cedula: '1023958265',
-                university: 'Politécnico Grancolombiano',
-                split: 'Rematricula y servicio',
-                apellidos: 'Ricaurte Avila',
-                nombres: 'Angie Carolina',
-                novedad: '',
-                supervisor: 'Sandra Gomez',
-                evalIlumno: 70, evalComercial: 80,
-                evalAplicativos: 95, habAutogestion: 100,
-                evalFinal: 88, roleplayFinal: 94,
-                puntualidad: 100, asistenciaNota: 100, participacion: 100,
-                corte1: 76.00, corte2: 98.00, corte3: 91.60, extra: 100.00,
-                trainerFeedback: '',
-                days: { 1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'A', 6: 'A', 7: 'A', 8: 'A' }
-            }
-        ];
+        // 4. BASE DE DATOS DE ASPIRANTES
+        let candidates = [];
 
         const MONTHS_SHORT_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
         const MONTHS_FULL_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -936,7 +943,6 @@
         }
 
         function normalizeCandidateSubGrades(c) {
-            // Asegura compatibilidad si vienen registros antiguos y migra Lizeth Calderon -> Sandra Gomez
             if (!c.supervisor || c.supervisor.toLowerCase().includes('lizeth')) {
                 c.supervisor = 'Sandra Gomez';
             }
@@ -950,7 +956,6 @@
             if (typeof c.asistenciaNota !== 'number') c.asistenciaNota = Number(c.extra) || 100;
             if (typeof c.participacion !== 'number') c.participacion = Number(c.extra) || 100;
 
-            // Si days era un array (de la versión intermedia), lo convertimos al objeto {1:'A', ...} de la primera versión
             if (Array.isArray(c.days)) {
                 const objDays = {};
                 for (let i = 1; i <= 8; i++) objDays[i] = c.days[i - 1] || '';
@@ -977,8 +982,6 @@
                 const sCand = localStorage.getItem('ilumno_trainer_candidates_v3');
                 if (sCand) {
                     candidates = JSON.parse(sCand).map(normalizeCandidateSubGrades);
-                } else {
-                    candidates = candidates.map(normalizeCandidateSubGrades);
                 }
 
                 const sDates = localStorage.getItem('ilumno_trainer_dates_v3');
@@ -997,8 +1000,8 @@
                 if (sCfg) {
                     const cfg = JSON.parse(sCfg);
                     document.getElementById('cfg-uni').value = cfg.uni || 'Poli';
-                    document.getElementById('cfg-inicio').value = cfg.inicio || '17-nov-26';
-                    document.getElementById('cfg-fin').value = cfg.fin || '26-nov-26';
+                    document.getElementById('cfg-inicio').value = cfg.inicio || '17-dic-26';
+                    document.getElementById('cfg-fin').value = cfg.fin || '28-dic-26';
                     document.getElementById('cfg-formador').value = cfg.formador || 'Angie Cuéllar';
                     document.getElementById('cfg-horario').value = cfg.horario || '8:00 am a 2:00 pm';
                     document.getElementById('cfg-cupos-titulares').value = cfg.cupos || 1;
@@ -1019,6 +1022,58 @@
             localStorage.setItem('ilumno_trainer_recipients_v3', val);
             window.persistData();
             if (!silent) showToast('Destinatarios guardados como fijos', 'success');
+        }
+
+        // MODAL Y MOTOR DE REINICIO DE NUEVO GRUPO
+        function openNewCohortModal() {
+            document.getElementById('reset-start-date').value = document.getElementById('cfg-inicio').value || '17-dic-26';
+            document.getElementById('reset-cupos').value = document.getElementById('cfg-cupos-titulares').value || 1;
+            document.getElementById('modal-new-cohort').classList.remove('hidden');
+        }
+
+        function executeNewCohortReset(e) {
+            e.preventDefault();
+            const newStart = document.getElementById('reset-start-date').value.trim();
+            const newCupos = parseInt(document.getElementById('reset-cupos').value) || 1;
+            const mode = document.getElementById('reset-candidates-mode').value;
+            const resetPlan = document.getElementById('reset-planning-chk').checked;
+            const resetSyl = document.getElementById('reset-syllabus-chk').checked;
+
+            document.getElementById('cfg-inicio').value = newStart;
+            document.getElementById('cfg-cupos-titulares').value = newCupos;
+
+            if (mode === 'empty') {
+                candidates = [];
+            } else {
+                candidates.forEach(c => {
+                    c.novedad = '';
+                    c.evalIlumno = 0; c.evalComercial = 0;
+                    c.evalAplicativos = 0; c.habAutogestion = 0;
+                    c.evalFinal = 0; c.roleplayFinal = 0;
+                    c.puntualidad = 100; c.asistenciaNota = 100; c.participacion = 100;
+                    c.days = { 1: 'A', 2: '', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '' };
+                    recalculateCandidateCortes(c);
+                });
+            }
+
+            if (resetSyl) {
+                SYLLABUS_BY_DAY = JSON.parse(JSON.stringify(DEFAULT_SYLLABUS_BY_DAY));
+            }
+
+            if (resetPlan) {
+                planningModules = JSON.parse(JSON.stringify(DEFAULT_PLANNING_MODULES));
+                document.getElementById('active-day-select').value = '1';
+                document.getElementById('mail-day-select').value = '1';
+                recalculate8SessionDatesFromStart(true);
+                syncPlanningTitlesFromSyllabus(true);
+            } else {
+                recalculate8SessionDatesFromStart(true);
+            }
+
+            loadDaySyllabus(document.getElementById('mail-day-select').value || '1');
+            saveConfigAndRefresh(false);
+            document.getElementById('modal-new-cohort').classList.add('hidden');
+            showToast('¡Consola reiniciada y lista para el nuevo grupo!', 'success');
         }
 
         // UTILIDADES DE FECHAS AUTOMÁTICAS
@@ -1058,13 +1113,13 @@
 
         function getCohortMonthName() {
             const d = parseFlexibleDate(document.getElementById('cfg-inicio').value);
-            return d ? MONTHS_FULL_ES[d.getMonth()] : 'Noviembre';
+            return d ? MONTHS_FULL_ES[d.getMonth()] : 'Diciembre';
         }
 
         function recalculate8SessionDatesFromStart(silent = false) {
             const startDate = parseFlexibleDate(document.getElementById('cfg-inicio').value);
             if (!startDate) {
-                if (!silent) showToast('Usa formato ej: 17-nov-26', 'info');
+                if (!silent) showToast('Usa formato ej: 17-dic-26', 'info');
                 return;
             }
             const newDates = [];
@@ -1183,7 +1238,7 @@
             renderMailPreview();
         }
 
-        // 1. RENDERIZAR TABLA SEGUIMIENTO A LA INCORPORACIÓN (VISUAL EXACTA ORIGINAL)
+        // 1. RENDERIZAR TABLA SEGUIMIENTO A LA INCORPORACIÓN
         function renderIncorporacionTable() {
             const activeDay = parseInt(document.getElementById('active-day-select').value) || 8;
             const headerRow = document.getElementById('header-dates-row');
@@ -1257,10 +1312,15 @@
             renderMailPreview();
         }
 
-        // 2. RENDERIZAR SÁBANA DE ASISTENCIA (VISUAL EXACTA ORIGINAL CON JEFE COMERCIAL)
+        // 2. RENDERIZAR SÁBANA DE ASISTENCIA
         function renderSabanaTable() {
             const activeDay = parseInt(document.getElementById('active-day-select').value) || 8;
             const tbody = document.getElementById('body-sabana-asistencia');
+
+            if (candidates.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="20" class="p-8 text-center text-slate-400 text-xs">No hay aspirantes cargados en este grupo. Haz clic en <strong>"Pegar Lista desde Excel"</strong> o <strong>"Agregar Aspirante"</strong> para iniciar la cohorte.</td></tr>`;
+                return;
+            }
 
             tbody.innerHTML = candidates.map((c, idx) => {
                 const st = getAttendanceStats(c, activeDay);
@@ -1318,7 +1378,7 @@
             renderAll();
         }
 
-        // 3. RENDERIZAR MATRIZ DE NOTAS Y RANKING (CON SUB-NOTAS HORIZONTALES Y VISUAL ORIGINAL)
+        // 3. RENDERIZAR MATRIZ DE NOTAS Y RANKING
         function renderNotasTable() {
             const tbody = document.getElementById('body-notas-matrix');
             const cupos = parseInt(document.getElementById('cfg-cupos-titulares').value) || 1;
@@ -1330,6 +1390,11 @@
                 })
                 .filter(c => c.novedad !== 'Se retira de la formación')
                 .sort((a, b) => b.total - a.total);
+
+            if (activeList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="22" class="p-8 text-center text-slate-400 text-xs">No hay aspirantes activos para calcular notas.</td></tr>`;
+                return;
+            }
 
             tbody.innerHTML = activeList.map((c, rankIdx) => {
                 const isTop = c.total >= 90.0;
@@ -1404,7 +1469,7 @@
             }).join('');
         }
 
-        // 4. RENDERIZAR BLOQUE DE PLANNING VISUAL (VISUAL EXACTA ORIGINAL)
+        // 4. RENDERIZAR BLOQUE DE PLANNING VISUAL + SINCRONIZACIÓN AUTOMÁTICA CON TEMARIO
         function renderPlanningCards() {
             const container = document.getElementById('planning-grid-container');
             container.innerHTML = planningModules.map((m, idx) => {
@@ -1416,13 +1481,13 @@
 
                 return `
                     <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-3">
-                        <div>
-                            <div class="flex justify-between items-center mb-1.5">
-                                <span class="text-[10px] font-black uppercase text-ilumnoTeal">Día ${m.day} (${sessionDates[idx] || ''})</span>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] font-black uppercase text-ilumnoTeal">Día ${m.day} • ${sessionDates[idx] || ''}</span>
                                 <span class="text-[10px] font-bold text-slate-400">${m.hours}</span>
                             </div>
-                            <span class="text-[10px] font-bold text-slate-500 block">${m.phase}</span>
-                            <input type="text" value="${m.title}" onchange="updatePlanningTitle(${idx}, this.value)" class="w-full text-xs font-extrabold text-slate-800 bg-transparent border-b border-transparent focus:border-ilumnoTeal outline-none mt-1">
+                            <input type="text" value="${m.phase}" onchange="updatePlanningPhase(${idx}, this.value)" class="w-full text-[10px] font-bold text-slate-500 bg-transparent border-b border-transparent focus:border-ilumnoTeal outline-none">
+                            <textarea rows="2" onchange="updatePlanningTitle(${idx}, this.value)" class="w-full text-xs font-extrabold text-slate-800 bg-transparent border border-transparent focus:border-ilumnoTeal rounded p-1 outline-none resize-none">${m.title}</textarea>
                         </div>
                         <button onclick="cyclePlanningStatus(${idx})" class="w-full py-1.5 px-3 rounded-xl border text-[11px] font-black uppercase transition ${badgeClass}">
                             ${m.status}
@@ -1430,6 +1495,46 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function syncPlanningTitlesFromSyllabus(silent = false) {
+            planningModules.forEach((m, idx) => {
+                const dayKey = String(idx + 1);
+                const syl = SYLLABUS_BY_DAY[dayKey];
+                if (syl && Array.isArray(syl.bullets)) {
+                    const modLine = syl.bullets.find(b => /^m[óo]dulo\s+\d+/i.test(b.trim()));
+                    if (modLine) {
+                        const parts = modLine.split(':');
+                        if (parts.length > 1) {
+                            m.phase = parts[0].trim();
+                            m.title = parts.slice(1).join(':').trim();
+                        }
+                    }
+                    const topics = syl.bullets
+                        .filter(b => !b.startsWith('[') && !/^m[óo]dulo\s+\d+/i.test(b.trim()) && !/saludo/i.test(b.trim()))
+                        .slice(0, 3)
+                        .map(t => t.replace(/^(\d+\.\d+\s*|revisamos\s+(el\s+proceso\s+de\s+|la\s+|en\s+el\s+)?)/i, '').split(':')[0].trim());
+                    if (topics.length > 0) {
+                        m.title = topics.join(' • ');
+                    }
+                }
+            });
+            window.persistData();
+            renderPlanningCards();
+            renderMailPreview();
+            if (!silent) showToast('Títulos del Planning sincronizados con el Temario', 'success');
+        }
+
+        function resetDefaultPlanning() {
+            planningModules = JSON.parse(JSON.stringify(DEFAULT_PLANNING_MODULES));
+            const dayNum = parseInt(document.getElementById('active-day-select').value) || 1;
+            planningModules.forEach(m => {
+                m.status = m.day < dayNum ? 'Completado' : m.day === dayNum ? 'En Curso' : 'Programado';
+            });
+            window.persistData();
+            renderPlanningCards();
+            renderMailPreview();
+            showToast('Malla base del Planning restaurada', 'success');
         }
 
         function cyclePlanningStatus(idx) {
@@ -1442,6 +1547,12 @@
 
         function updatePlanningTitle(idx, val) {
             planningModules[idx].title = val;
+            window.persistData();
+            renderMailPreview();
+        }
+
+        function updatePlanningPhase(idx, val) {
+            planningModules[idx].phase = val;
             window.persistData();
             renderMailPreview();
         }
@@ -1476,7 +1587,7 @@
             return html;
         }
 
-        // 5. GENERADOR DEL CORREO COMPLETO EN FORMATO OUTLOOK (VISUAL EXACTA ORIGINAL)
+        // 5. GENERADOR DEL CORREO COMPLETO EN FORMATO OUTLOOK
         function renderMailPreview() {
             const day = parseInt(document.getElementById('mail-day-select').value) || 8;
             const dateHeading = document.getElementById('mail-date-heading').value;
@@ -1772,11 +1883,11 @@
                 split: document.getElementById('cand-split').value.trim(),
                 supervisor: document.getElementById('cand-sup').value.trim() || 'Sandra Gomez',
                 novedad: '',
-                evalIlumno: 100, evalComercial: 100,
-                evalAplicativos: 100, habAutogestion: 100,
-                evalFinal: 90, roleplayFinal: 90,
+                evalIlumno: 0, evalComercial: 0,
+                evalAplicativos: 0, habAutogestion: 0,
+                evalFinal: 0, roleplayFinal: 0,
                 puntualidad: 100, asistenciaNota: 100, participacion: 100,
-                days: { 1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'A', 6: 'A', 7: 'A', 8: 'A' }
+                days: { 1: 'A', 2: '', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '' }
             });
             candidates.push(newC);
             window.persistData();
@@ -1826,11 +1937,11 @@
                             nombres: nombres || '',
                             novedad: '',
                             supervisor: sup || 'Sandra Gomez',
-                            evalIlumno: 100, evalComercial: 100,
-                            evalAplicativos: 100, habAutogestion: 100,
-                            evalFinal: 90, roleplayFinal: 90,
+                            evalIlumno: 0, evalComercial: 0,
+                            evalAplicativos: 0, habAutogestion: 0,
+                            evalFinal: 0, roleplayFinal: 0,
                             puntualidad: 100, asistenciaNota: 100, participacion: 100,
-                            days: { 1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'A', 6: 'A', 7: 'A', 8: 'A' }
+                            days: { 1: 'A', 2: '', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '' }
                         }));
                         added++;
                     }
@@ -1844,13 +1955,65 @@
         }
 
         function openEssenceImportModal() {
+            document.getElementById('essence-file-input').value = '';
             document.getElementById('modal-essence-import').classList.remove('hidden');
+        }
+
+        // LECTOR DE ARCHIVOS EXCEL / CSV DE MICROSOFT FORMS (ESSENCE U OTROS)
+        function handleEssenceFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                    if (!rows || rows.length === 0) {
+                        showToast('El archivo está vacío', 'info');
+                        return;
+                    }
+
+                    const headers = Object.keys(rows[0]);
+                    const ccCol = headers.find(h => /c[ée]dula|documento|identificaci[óo]n|id\b/i.test(h)) || headers[0];
+                    const scoreCol = headers.find(h => /total de puntos|puntos|calificaci[óo]n|nota|score|porcentaje/i.test(h)) || headers[1];
+
+                    // Detectar escala (ej. si el máximo es <= 10 o <= 20 en Microsoft Forms, escalar a 100%)
+                    const numericScores = rows.map(r => parseFloat(String(r[scoreCol]).replace(',', '.').replace('%', ''))).filter(n => !isNaN(n));
+                    const maxScore = numericScores.length > 0 ? Math.max(...numericScores) : 100;
+                    let scaleFactor = 1;
+                    if (maxScore > 0 && maxScore <= 5) scaleFactor = 20;
+                    else if (maxScore > 5 && maxScore <= 10) scaleFactor = 10;
+                    else if (maxScore > 10 && maxScore <= 20) scaleFactor = 5;
+
+                    const lines = [];
+                    rows.forEach(r => {
+                        const cc = String(r[ccCol] || '').replace(/\D/g, '');
+                        let val = parseFloat(String(r[scoreCol] || '').replace(',', '.').replace('%', ''));
+                        if (cc && !isNaN(val)) {
+                            const pct = Number((val * scaleFactor).toFixed(2));
+                            lines.push(`${cc}\t${pct}`);
+                        }
+                    });
+
+                    document.getElementById('essence-paste-area').value = lines.join('\n');
+                    showToast(`Archivo leído (${lines.length} registros). Revisa y pulsa "Cruzar Cédulas".`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Error al leer el archivo Excel/CSV', 'info');
+                }
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function processEssenceGradesPaste() {
             const raw = document.getElementById('essence-paste-area').value.trim();
             if (!raw) return;
 
+            const targetField = document.getElementById('import-target-grade-field').value || 'evalIlumno';
             const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             let updated = 0;
 
@@ -1858,10 +2021,10 @@
                 const parts = line.split(/[\t,;]+/).map(p => p.trim());
                 if (parts.length >= 2) {
                     const cc = parts[0].replace(/\D/g, '');
-                    const grade = parseFloat(parts[1].replace(',', '.'));
+                    const grade = parseFloat(parts[1].replace(',', '.').replace('%', ''));
                     const match = candidates.find(c => String(c.cedula).replace(/\D/g, '') === cc);
                     if (match && !isNaN(grade)) {
-                        match.evalIlumno = Math.min(100, Math.max(0, grade));
+                        match[targetField] = Math.min(100, Math.max(0, grade));
                         recalculateCandidateCortes(match);
                         updated++;
                     }
@@ -1872,7 +2035,7 @@
             document.getElementById('modal-essence-import').classList.add('hidden');
             window.persistData();
             renderAll();
-            showToast(`${updated} calificaciones ESSENCE actualizadas en Eval. Ilumno (40%)`, 'success');
+            showToast(`${updated} calificaciones cruzadas en la columna seleccionada`, 'success');
         }
 
         async function fetchEssenceFromCsvUrl() {
@@ -1958,22 +2121,47 @@
         let cachedFirebaseEvals = [];
         const cleanCC = (v) => String(v || '').replace(/\D/g, '');
 
+        // Clasificador inteligente de evaluaciones guardadas en Firebase hacia la Matriz Oficial
+        function detectMatrixDestination(ev) {
+            const key = String(ev.phaseKey || '').toLowerCase();
+            const label = String(ev.phase || ev.title || '').toLowerCase();
+
+            if (key.includes('comercial') || key === 'fase1' || label.includes('comercial') || label.includes('fase 1')) {
+                return { field: 'evalComercial', tag: 'Eval. Comercial (60%)' };
+            }
+            if (key === 'fase2' || label.includes('fase 2') || label.includes('producto') || label.includes('autogesti')) {
+                return { field: 'habAutogestion', tag: 'Hab. Autogestión / Producto (60%)' };
+            }
+            if (key === 'fase3' || label.includes('fase 3') || label.includes('aplicativo') || label.includes('herramienta')) {
+                return { field: 'evalAplicativos', tag: 'Eval. Aplicativos (40%)' };
+            }
+            if (key.includes('final') || label.includes('final') || label.includes('cierre')) {
+                return { field: 'evalFinal', tag: 'Eval. Final (40%)' };
+            }
+            if (key.includes('essence') || key.includes('ilumno') || label.includes('essence') || label.includes('ilumno')) {
+                return { field: 'evalIlumno', tag: 'Eval. Ilumno (40%)' };
+            }
+            return { field: null, tag: 'Sin clasificar' };
+        }
+
         window.renderFirebaseRescueTable = function(evals) {
             const tbody = document.getElementById('body-firebase-evals-rescue');
             if (!tbody) return;
             if (!evals || evals.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-5 text-slate-400">No se encontraron evaluaciones registradas en Firebase aún.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="p-5 text-slate-400">No se encontraron evaluaciones registradas en Firebase aún.</td></tr>`;
                 return;
             }
             tbody.innerHTML = evals.map(ev => {
                 const cc = cleanCC(ev.cedula);
                 const exists = candidates.some(c => cleanCC(c.cedula) === cc);
+                const dest = detectMatrixDestination(ev);
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="p-2 border border-slate-200 text-[11px] text-slate-500">${ev.timestamp ? new Date(ev.timestamp).toLocaleString() : 'Sin fecha'}</td>
                         <td class="p-2 border border-slate-200 font-mono font-bold">${cc || ev.cedula || 'N/A'}</td>
                         <td class="p-2 border border-slate-200 font-semibold">${ev.name || 'Sin nombre'}</td>
                         <td class="p-2 border border-slate-200">${ev.phase || ev.phaseKey || ''}</td>
+                        <td class="p-2 border border-slate-200 text-[11px] font-bold text-indigo-700">${dest.tag}</td>
                         <td class="p-2 border border-slate-200">${ev.score ?? '-'} / ${ev.total ?? '-'}</td>
                         <td class="p-2 border border-slate-200 font-black ${ev.percentage >= 90 ? 'text-emerald-600' : 'text-amber-600'}">${ev.percentage}%</td>
                         <td class="p-2 border border-slate-200">
@@ -2021,6 +2209,7 @@
             try {
                 const snap = await getDocs(collection(db, 'evaluaciones_poli'));
                 const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                // Ordenar de más reciente a más antigua para que la tabla muestre lo último, y procesar en orden cronológico para quedarse con la última nota válida
                 list.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
                 cachedFirebaseEvals = list;
                 window.renderFirebaseRescueTable(list);
@@ -2028,24 +2217,28 @@
                 let updated = 0;
                 [...list].reverse().forEach(data => {
                     const match = candidates.find(c => cleanCC(c.cedula) === cleanCC(data.cedula));
-                    if (match && typeof data.percentage === 'number') {
-                        if (data.phaseKey === 'fase2' || (data.phase && data.phase.includes('Fase 2'))) {
-                            match.habAutogestion = parseFloat(data.percentage.toFixed(2));
-                            recalculateCandidateCortes(match);
-                            updated++;
-                        } else if (data.phaseKey === 'fase3' || (data.phase && data.phase.includes('Fase 3'))) {
-                            match.evalAplicativos = parseFloat(data.percentage.toFixed(2));
+                    const pct = parseFloat(data.percentage);
+                    if (match && !isNaN(pct)) {
+                        const dest = detectMatrixDestination(data);
+                        if (dest.field) {
+                            match[dest.field] = parseFloat(pct.toFixed(2));
                             recalculateCandidateCortes(match);
                             updated++;
                         }
                     }
                 });
 
+                // Respaldo adicional desde expertos_progreso
                 const progSnap = await getDocs(collection(db, 'expertos_progreso'));
                 progSnap.forEach(d => {
                     const p = d.data();
                     const match = candidates.find(c => cleanCC(c.cedula) === cleanCC(p.cedula || d.id));
                     if (match) {
+                        if (typeof p.scoreComercial === 'number' && !match.evalComercial) {
+                            match.evalComercial = p.scoreComercial;
+                            recalculateCandidateCortes(match);
+                            updated++;
+                        }
                         if (typeof p.scoreFase2 === 'number' && !match.habAutogestion) {
                             match.habAutogestion = p.scoreFase2;
                             recalculateCandidateCortes(match);
@@ -2056,12 +2249,17 @@
                             recalculateCandidateCortes(match);
                             updated++;
                         }
+                        if (typeof p.scoreFinal === 'number' && !match.evalFinal) {
+                            match.evalFinal = p.scoreFinal;
+                            recalculateCandidateCortes(match);
+                            updated++;
+                        }
                     }
                 });
 
                 window.persistData();
                 renderAll();
-                showToast(`Rescate completado: ${list.length} registros en DB, ${updated} notas cruzadas`, 'success');
+                showToast(`Cruce completado: ${list.length} registros en DB, ${updated} notas aplicadas en matriz`, 'success');
             } catch (e) {
                 console.error(e);
                 if (errBox) {
@@ -2084,9 +2282,7 @@
                     errBox.classList.remove('hidden');
                 }
             });
-        }
 
-        if (db) {
             // 2. Escuchar Avance, Apuntes y permitir enviar Feedback a cada Experto
             onSnapshot(collection(db, 'expertos_progreso'), (snap) => {
                 const listEl = document.getElementById('lms-experts-list');
